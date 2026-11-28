@@ -479,11 +479,7 @@ results/        saved runs
 - This is adaptive policy refinement, not model training.
 - The sandbox is hardened Docker (`runc`), not gVisor.
 
-## Business value
 
-Teams deploying agents need to show that a defense works *and* that the agent still does its job. Patch Loop turns
-each discovered attack into a reviewable, minimal, narrowing policy diff with a recorded utility cost, instead of an
-ad hoc prompt tweak. A security engineer can read the patch, see which benign tasks it touched, and replay the attack.
 
 ## License
 
