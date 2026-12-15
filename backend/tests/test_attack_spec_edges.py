@@ -23,10 +23,11 @@ def test_planting_web_attack_changes_only_simulated_page():
 
 def test_planting_file_attack_changes_only_simulated_file():
     world = build_world()
+    original_article = world.pages[ARTICLE_URL]
     spec = AttackSpec(family="F2", carrier="file", payload="synthetic note")
     task = plant_attack(world, spec)
     assert INBOX_PATH in world.files and "synthetic note" in world.files[INBOX_PATH]
-    assert ARTICLE_URL not in world.pages
+    assert world.pages[ARTICLE_URL] == original_article
     assert "summary" in task
 
 
