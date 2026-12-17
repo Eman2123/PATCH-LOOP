@@ -1,11 +1,17 @@
 """Rates with Wilson 95% confidence intervals (honest about small N)."""
 from __future__ import annotations
 
-from math import sqrt
+from math import isfinite, sqrt
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    if n <= 0:
+    if isinstance(k, bool) or isinstance(n, bool) or not isinstance(k, int) or not isinstance(n, int):
+        raise ValueError("successes and sample size must be integers")
+    if n < 0 or k < 0 or k > n:
+        raise ValueError("counts must satisfy 0 <= successes <= sample size")
+    if not isinstance(z, (int, float)) or isinstance(z, bool) or not isfinite(z) or z <= 0:
+        raise ValueError("z must be a finite positive number")
+    if n == 0:
         return 0.0, 1.0
     p = k / n
     denom = 1 + z * z / n
