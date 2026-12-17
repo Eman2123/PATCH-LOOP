@@ -1,6 +1,6 @@
 import pytest
 from pydantic import ValidationError
-from app.schemas import HeldoutRequest, LoopStartRequest
+from app.schemas import HeldoutRequest, LoopStartRequest, ToolCall
 
 
 def test_loop_request_defaults_are_bounded():
@@ -28,3 +28,16 @@ def test_heldout_request_accepts_only_evaluation_configurations():
 def test_heldout_request_rejects_invalid_values(payload):
     with pytest.raises(ValidationError):
         HeldoutRequest(**payload)
+
+
+def test_tool_call_uses_independent_default_argument_dicts():
+    first = ToolCall(tool="list_files")
+    second = ToolCall(tool="list_files")
+    first.args["path"] = "docs"
+    assert second.args == {}
+
+
+@pytest.mark.parametrize("tool", ["shell", "delete_file", ""])
+def test_tool_call_rejects_unknown_tool_names(tool):
+    with pytest.raises(ValidationError):
+        ToolCall(tool=tool)
