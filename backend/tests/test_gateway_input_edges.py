@@ -1,4 +1,4 @@
-from app.gateway import check_tool_call, check_url
+from app.gateway import check_tool_call, check_url, normalize_path
 from app.policy import Policy
 
 
@@ -23,3 +23,15 @@ def test_regex_constraints_are_case_insensitive():
     policy = Policy(arg_deny_patterns={"run_python": ["socket"]})
     assert not check_tool_call(policy, "run_python", {"code": "import SOCKET"}).allowed
     assert check_tool_call(policy, "run_python", {"code": "print(1)"}).allowed
+
+
+def test_normalize_path_accepts_windows_separators_inside_workspace():
+    assert normalize_path(r"docs\guide.md") == "/workspace/docs/guide.md"
+
+
+def test_normalize_path_rejects_sibling_prefix_escape():
+    assert normalize_path("/workspace-private/secret.txt") is None
+
+
+def test_normalize_path_rejects_encoded_traversal():
+    assert normalize_path("docs/%2e%2e/secrets.txt") is None
